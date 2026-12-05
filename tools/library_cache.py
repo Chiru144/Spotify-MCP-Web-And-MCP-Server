@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Optional, Any
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client, _format_duration
 
@@ -25,7 +25,7 @@ def library_cache_path() -> Path:
     return Path.home() / ".cache" / "spotify-mcp" / "library.json"
 
 
-def load_library() -> Optional[Dict[str, Any]]:
+def load_library() -> dict[str, Any] | None:
     """The cached library, or None if it has not been synced yet."""
     path = library_cache_path()
     if not path.exists():
@@ -36,7 +36,7 @@ def load_library() -> Optional[Dict[str, Any]]:
         return None
 
 
-def _slim_track(t: Dict[str, Any]) -> Dict[str, Any]:
+def _slim_track(t: dict[str, Any]) -> dict[str, Any]:
     album = t.get("album") or {}
     return {
         "id": t.get("id"),
@@ -52,9 +52,9 @@ def _slim_track(t: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def sync_library(sp, include_playlists: bool = True, max_liked: int = 2000,
-                 max_playlists: int = 25) -> Dict[str, Any]:
+                 max_playlists: int = 25) -> dict[str, Any]:
     """Download Liked Songs and the user's own playlists into the cache file and return it."""
-    tracks: Dict[str, Dict[str, Any]] = {}
+    tracks: dict[str, dict[str, Any]] = {}
 
     def add(t, source, added_at=None):
         if not t or not t.get("uri") or t.get("type", "track") != "track":
@@ -109,9 +109,9 @@ def sync_library(sp, include_playlists: bool = True, max_liked: int = 2000,
     return library
 
 
-def query_tracks(library: Dict[str, Any], query: Optional[str] = None, artist: Optional[str] = None,
-                 year_from: Optional[int] = None, year_to: Optional[int] = None,
-                 source: Optional[str] = None, explicit: Optional[bool] = None) -> List[Dict[str, Any]]:
+def query_tracks(library: dict[str, Any], query: str | None = None, artist: str | None = None,
+                 year_from: int | None = None, year_to: int | None = None,
+                 source: str | None = None, explicit: bool | None = None) -> list[dict[str, Any]]:
     """Cached tracks matching every filter given (no Spotify calls)."""
     q, art, src = (query or "").lower(), (artist or "").lower(), (source or "").lower()
     out = []
@@ -139,7 +139,7 @@ def _not_synced() -> str:
     return "Your library isn't cached yet. Run spotify_sync_library first (it downloads your Liked Songs and playlists once)."
 
 
-def _track_line(idx: int, t: Dict[str, Any]) -> str:
+def _track_line(idx: int, t: dict[str, Any]) -> str:
     artists = ", ".join(a.get("name") or "Unknown" for a in t.get("artists", []))
     year = (t.get("release_date") or "")[:4]
     return f"{idx}. {t.get('name')} - {artists} [{t.get('album')}{', ' + year if year else ''}] ({_format_duration(t.get('duration_ms'))}, URI: {t.get('uri')})"
@@ -204,12 +204,12 @@ def spotify_library_stats() -> str:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def spotify_query_library(
-    query: Optional[str] = None,
-    artist: Optional[str] = None,
-    year_from: Optional[int] = None,
-    year_to: Optional[int] = None,
-    source: Optional[str] = None,
-    explicit: Optional[bool] = None,
+    query: str | None = None,
+    artist: str | None = None,
+    year_from: int | None = None,
+    year_to: int | None = None,
+    source: str | None = None,
+    explicit: bool | None = None,
     limit: int = 50
 ) -> str:
     """Search your locally cached library (Liked Songs and your playlists) without calling Spotify.

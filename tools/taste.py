@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 from datetime import datetime, timezone
 from collections import Counter
 from mcp.types import ToolAnnotations
@@ -114,15 +114,15 @@ def get_saved_tracks(limit: int = 50, offset: int = 0) -> str:
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def get_recommendations(
     limit: int = 10,
-    seed_tracks: Optional[List[str]] = None,
-    seed_artists: Optional[List[str]] = None,
-    seed_genres: Optional[List[str]] = None,
-    target_energy: Optional[float] = None,
-    target_valence: Optional[float] = None,
-    target_danceability: Optional[float] = None,
-    target_acousticness: Optional[float] = None,
-    target_instrumentalness: Optional[float] = None,
-    target_tempo: Optional[float] = None
+    seed_tracks: list[str] | None = None,
+    seed_artists: list[str] | None = None,
+    seed_genres: list[str] | None = None,
+    target_energy: float | None = None,
+    target_valence: float | None = None,
+    target_danceability: float | None = None,
+    target_acousticness: float | None = None,
+    target_instrumentalness: float | None = None,
+    target_tempo: float | None = None
 ) -> str:
     """Get track recommendations from seed tracks, artists and genres (songs by the seeds' collaborators plus genre picks).
 
@@ -272,8 +272,8 @@ def spotify_top_artists(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_recently_played(
     limit: int = 20,
-    after: Optional[int] = None,
-    before: Optional[int] = None
+    after: int | None = None,
+    before: int | None = None
 ) -> str:
     """Fetch recent track listening history.
     
@@ -465,7 +465,7 @@ def spotify_taste_profile() -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_playlist_compare(playlist_ids: List[str]) -> str:
+def spotify_playlist_compare(playlist_ids: list[str]) -> str:
     """Compare playlists side-by-side: size, song length, explicit share, artist variety, era and overlap.
     (Spotify no longer provides audio features such as energy or valence for Development Mode apps.)
 

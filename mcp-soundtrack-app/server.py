@@ -4,7 +4,7 @@ import random
 from datetime import datetime, timezone
 from collections import Counter
 from pathlib import Path
-from typing import Optional, List, Dict, Any, Union
+from typing import Optional, List
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, Query, HTTPException
@@ -152,7 +152,7 @@ def start_oauth_callback_server(port: int = 8888):
 start_oauth_callback_server(8888)
 
 
-def _get_valid_user_client() -> Optional[spotipy.Spotify]:
+def _get_valid_user_client() -> spotipy.Spotify | None:
     """Returns authenticated spotipy.Spotify if valid token exists in cache, else None (never blocks)."""
     token_info = oauth_manager.cache_handler.get_cached_token()
     if not token_info:
@@ -218,9 +218,9 @@ def fetch_soundtrack_tracks(movie_title: str, language_name: str = None, release
 @app.get("/api/movie/tracks")
 def get_movie_soundtracks(
     movie_title: str = Query(..., description="Movie Title"),
-    lang: Optional[str] = Query(None, description="Language filter"),
-    release_year: Optional[str] = Query(None, description="Release year of the movie"),
-    actor_name: Optional[str] = Query(None, description="Actor name")
+    lang: str | None = Query(None, description="Language filter"),
+    release_year: str | None = Query(None, description="Release year of the movie"),
+    actor_name: str | None = Query(None, description="Actor name")
 ):
     """Fetches official soundtrack tracks on demand when a movie card is clicked."""
     lang_map = {"kn": "Kannada", "te": "Telugu", "ta": "Tamil", "ml": "Malayalam", "hi": "Hindi", "en": "English"}
@@ -240,7 +240,7 @@ def login_redirect():
 
 
 @app.get("/callback")
-def oauth_callback(code: Optional[str] = None, error: Optional[str] = None):
+def oauth_callback(code: str | None = None, error: str | None = None):
     """Handle callback from Spotify OAuth redirect."""
     if error:
         return RedirectResponse(f"/?auth_error={error}")
@@ -320,7 +320,7 @@ def search_movies_only(
     query: str = Query(..., description="Movie title"),
     limit: int = Query(25, description="Number of items to show"),
     sort_by: str = Query("date_desc", description="Sort rank: date_desc, date_asc, popularity, rating, title"),
-    lang: Optional[str] = Query(None, description="Language filter")
+    lang: str | None = Query(None, description="Language filter")
 ):
     """Dedicated Movie Search: searches TMDB specifically for movies and loads soundtrack songs."""
     lang_map = {"kn": "Kannada", "te": "Telugu", "ta": "Tamil", "ml": "Malayalam", "hi": "Hindi", "en": "English"}
@@ -410,7 +410,7 @@ def search_actors_only(
     query: str = Query(..., description="Actor or actress name"),
     limit: int = Query(25, description="Number of items to show"),
     sort_by: str = Query("popularity", description="Sort rank: popularity, date_desc, date_asc, rating, title"),
-    lang: Optional[str] = Query(None, description="Language filter")
+    lang: str | None = Query(None, description="Language filter")
 ):
     """Dedicated Actor Search: searches TMDB for actors, their career filmography, and soundtrack songs."""
     lang_map = {"kn": "Kannada", "te": "Telugu", "ta": "Tamil", "ml": "Malayalam", "hi": "Hindi", "en": "English"}
@@ -543,8 +543,8 @@ def search_movies(
     query: str = Query(..., description="Actor name or movie title"),
     limit: int = Query(25, description="Number of items to show"),
     sort_by: str = Query("date_desc", description="Sort rank: date_desc, date_asc, popularity, rating, title"),
-    search_type: Optional[str] = Query(None, description="'movie' or 'actor'"),
-    lang: Optional[str] = Query(None, description="Language filter")
+    search_type: str | None = Query(None, description="'movie' or 'actor'"),
+    lang: str | None = Query(None, description="Language filter")
 ):
     """Unified search endpoint routing to movie or actor search."""
     if search_type == "movie":
@@ -569,7 +569,7 @@ def search_songs(
     query: str = Query(..., description="Song title, soundtrack, or artist"),
     limit: int = Query(25, description="Number of songs to show: 10, 25, 50, 100, 200, 500, 1000"),
     sort_by: str = Query("popularity", description="Sort rank: popularity, date_desc, date_asc, duration_desc, duration_asc, name, artist"),
-    lang: Optional[str] = Query(None, description="Language filter")
+    lang: str | None = Query(None, description="Language filter")
 ):
     """Direct Spotify Song & Soundtrack Search with limit and ranking filters."""
     lang_map = {"kn": "Kannada", "te": "Telugu", "ta": "Tamil", "ml": "Malayalam", "hi": "Hindi", "en": "English"}
@@ -682,7 +682,7 @@ def search_singers(
     query: str = Query(..., description="Singer or music artist name"),
     limit: int = Query(25, description="Number of tracks to show"),
     sort_by: str = Query("popularity", description="Sort order: popularity, date_desc, date_asc, name"),
-    lang: Optional[str] = Query(None, description="Language filter")
+    lang: str | None = Query(None, description="Language filter")
 ):
     """Searches for singers/artists and returns their discography and songs."""
     lang_map = {"kn": "Kannada", "te": "Telugu", "ta": "Tamil", "ml": "Malayalam", "hi": "Hindi", "en": "English"}
@@ -761,9 +761,9 @@ def search_singers(
 
 class PlaylistCreateRequest(BaseModel):
     name: str
-    description: Optional[str] = "Curated with Soundtrack Curator"
-    public: Optional[bool] = False
-    track_uris: List[str]
+    description: str | None = "Curated with Soundtrack Curator"
+    public: bool | None = False
+    track_uris: list[str]
 
 
 @app.post("/api/playlist/create")
@@ -944,7 +944,7 @@ def fetch_playlist_tracks(query: str = Query(..., description="Spotify Playlist 
 
 class PlaylistAppendRequest(BaseModel):
     playlist_id: str
-    track_uris: List[str]
+    track_uris: list[str]
 
 
 @app.post("/api/playlist/append")
@@ -991,7 +991,7 @@ from typing import Optional
 class PlaylistShuffleRequest(BaseModel):
     playlist_id: str
     in_place: bool = False
-    new_name: Optional[str] = None
+    new_name: str | None = None
 
 
 @app.post("/api/playlist/shuffle")
@@ -1182,7 +1182,7 @@ def dedupe_playlist(payload: PlaylistDedupeRequest):
 
 
 class PlaylistCombineRequest(BaseModel):
-    playlist_ids: List[str]
+    playlist_ids: list[str]
     new_name: str
 
 @app.post("/api/playlist/combine")
@@ -1260,22 +1260,22 @@ def _clean_playlist_id(pid: str) -> str:
 
 class PlaylistRemoveTracksRequest(BaseModel):
     playlist_id: str
-    track_uris: List[str]
-    snapshot_id: Optional[str] = None
+    track_uris: list[str]
+    snapshot_id: str | None = None
 
 class PlaylistReorderRequest(BaseModel):
     playlist_id: str
     range_start: int
     insert_before: int
     range_length: int = 1
-    snapshot_id: Optional[str] = None
+    snapshot_id: str | None = None
 
 class PlaylistUpdateRequest(BaseModel):
     playlist_id: str
-    name: Optional[str] = None
-    description: Optional[str] = None
-    public: Optional[bool] = None
-    collaborative: Optional[bool] = None
+    name: str | None = None
+    description: str | None = None
+    public: bool | None = None
+    collaborative: bool | None = None
 
 class PlaylistFollowRequest(BaseModel):
     playlist_id: str
@@ -1286,7 +1286,7 @@ class PlaylistUnfollowRequest(BaseModel):
 
 class PlaylistCheckFollowersRequest(BaseModel):
     playlist_id: str
-    user_ids: List[str]
+    user_ids: list[str]
 
 
 @app.get("/api/playlist/details")
@@ -1512,10 +1512,10 @@ def check_playlist_followers_endpoint(payload: PlaylistCheckFollowersRequest):
 # ------------------------------------------------------------------------------
 
 class PlaylistMergeRequest(BaseModel):
-    playlist_ids: List[str]
-    target_playlist_id: Optional[str] = None
-    new_name: Optional[str] = "Merged Playlist"
-    description: Optional[str] = "Merged playlist created via Spotify MCP Power Tools"
+    playlist_ids: list[str]
+    target_playlist_id: str | None = None
+    new_name: str | None = "Merged Playlist"
+    description: str | None = "Merged playlist created via Spotify MCP Power Tools"
     public: bool = False
     deduplicate: bool = True
 
@@ -2179,9 +2179,9 @@ def absorb_playlist_endpoint(payload: PlaylistAbsorbRequest):
 
 
 class QueueRequest(BaseModel):
-    track_uri: Optional[str] = None
-    track_uris: Optional[List[str]] = None
-    device_id: Optional[str] = None
+    track_uri: str | None = None
+    track_uris: list[str] | None = None
+    device_id: str | None = None
 
 
 @app.post("/api/player/queue")
@@ -2276,7 +2276,7 @@ def play_track(payload: PlayRequest):
 
 class VolumeRequest(BaseModel):
     volume_percent: int
-    device_id: Optional[str] = None
+    device_id: str | None = None
 
 @app.post("/api/player/volume")
 def set_volume_endpoint(payload: VolumeRequest):
@@ -2402,15 +2402,15 @@ def prev_track():
 
 class VolumeRequest(BaseModel):
     volume_percent: int
-    device_id: Optional[str] = None
+    device_id: str | None = None
 
 class RepeatRequest(BaseModel):
     state: str  # 'track', 'context', or 'off'
-    device_id: Optional[str] = None
+    device_id: str | None = None
 
 class ShuffleRequest(BaseModel):
-    state: Optional[bool] = None
-    device_id: Optional[str] = None
+    state: bool | None = None
+    device_id: str | None = None
 
 class TransferRequest(BaseModel):
     device_id: str
@@ -2535,7 +2535,7 @@ def api_spotify_search(
     query: str = Query(..., description="Search query"),
     types: str = Query("track,artist,album,playlist", description="Comma-separated types: track,artist,album,playlist"),
     limit: int = Query(10, ge=1, le=50, description="Results limit per type"),
-    market: Optional[str] = Query(None, description="ISO country code")
+    market: str | None = Query(None, description="ISO country code")
 ):
     """Search Spotify catalog for tracks, artists, albums, or playlists."""
     client = _get_valid_user_client() or public_sp
@@ -2704,24 +2704,24 @@ def api_discover_by_artist(
 
 
 class MoodDiscoveryRequest(BaseModel):
-    mood: Optional[str] = None
-    seed_genres: Optional[Union[List[str], str]] = None
-    target_valence: Optional[float] = None
-    target_energy: Optional[float] = None
-    target_danceability: Optional[float] = None
-    target_acousticness: Optional[float] = None
-    target_tempo: Optional[float] = None
+    mood: str | None = None
+    seed_genres: list[str] | str | None = None
+    target_valence: float | None = None
+    target_energy: float | None = None
+    target_danceability: float | None = None
+    target_acousticness: float | None = None
+    target_tempo: float | None = None
     limit: int = 20
 
 
 def _handle_discover_by_mood(
-    mood: Optional[str] = None,
-    seed_genres: Optional[List[str]] = None,
-    target_valence: Optional[float] = None,
-    target_energy: Optional[float] = None,
-    target_danceability: Optional[float] = None,
-    target_acousticness: Optional[float] = None,
-    target_tempo: Optional[float] = None,
+    mood: str | None = None,
+    seed_genres: list[str] | None = None,
+    target_valence: float | None = None,
+    target_energy: float | None = None,
+    target_danceability: float | None = None,
+    target_acousticness: float | None = None,
+    target_tempo: float | None = None,
     limit: int = 20
 ):
     client = _get_valid_user_client() or public_sp
@@ -2762,13 +2762,13 @@ def api_discover_by_mood_post(payload: MoodDiscoveryRequest):
 
 @app.get("/api/discover/by_mood")
 def api_discover_by_mood_get(
-    mood: Optional[str] = Query(None),
-    seed_genres: Optional[str] = Query(None),
-    target_valence: Optional[float] = Query(None),
-    target_energy: Optional[float] = Query(None),
-    target_danceability: Optional[float] = Query(None),
-    target_acousticness: Optional[float] = Query(None),
-    target_tempo: Optional[float] = Query(None),
+    mood: str | None = Query(None),
+    seed_genres: str | None = Query(None),
+    target_valence: float | None = Query(None),
+    target_energy: float | None = Query(None),
+    target_danceability: float | None = Query(None),
+    target_acousticness: float | None = Query(None),
+    target_tempo: float | None = Query(None),
     limit: int = Query(20, ge=1, le=100)
 ):
     """Discover tracks using target audio parameters or mood presets (GET)."""
@@ -2787,9 +2787,9 @@ def api_discover_by_mood_get(
 
 @app.get("/api/genres/explore")
 def api_genre_explorer(
-    genres: Optional[str] = Query(None, description="Comma-separated genres"),
+    genres: str | None = Query(None, description="Comma-separated genres"),
     limit: int = Query(15, ge=1, le=50),
-    market: Optional[str] = Query(None)
+    market: str | None = Query(None)
 ):
     """Browse and sample tracks across specific seed genres or list all available genre seeds."""
     client = _get_valid_user_client() or public_sp
@@ -2848,18 +2848,18 @@ def api_discover_deep_cuts(
 
 class RecommendationsRequest(BaseModel):
     limit: int = 20
-    seed_tracks: Optional[List[str]] = None
-    seed_artists: Optional[List[str]] = None
-    seed_genres: Optional[List[str]] = None
-    target_energy: Optional[float] = None
-    target_valence: Optional[float] = None
-    target_danceability: Optional[float] = None
-    target_acousticness: Optional[float] = None
-    target_instrumentalness: Optional[float] = None
-    target_tempo: Optional[float] = None
-    min_popularity: Optional[int] = None
-    max_popularity: Optional[int] = None
-    market: Optional[str] = None
+    seed_tracks: list[str] | None = None
+    seed_artists: list[str] | None = None
+    seed_genres: list[str] | None = None
+    target_energy: float | None = None
+    target_valence: float | None = None
+    target_danceability: float | None = None
+    target_acousticness: float | None = None
+    target_instrumentalness: float | None = None
+    target_tempo: float | None = None
+    min_popularity: int | None = None
+    max_popularity: int | None = None
+    market: str | None = None
 
 
 @app.post("/api/recommendations")
@@ -2908,18 +2908,18 @@ def api_get_recommendations(payload: RecommendationsRequest):
 
 @app.get("/api/recommendations")
 def api_get_recommendations_get(
-    seed_tracks: Optional[str] = Query(None, description="Comma-separated track IDs/URIs"),
-    seed_artists: Optional[str] = Query(None, description="Comma-separated artist IDs/URIs"),
-    seed_genres: Optional[str] = Query(None, description="Comma-separated genres"),
-    target_energy: Optional[float] = Query(None),
-    target_valence: Optional[float] = Query(None),
-    target_danceability: Optional[float] = Query(None),
-    target_acousticness: Optional[float] = Query(None),
-    target_instrumentalness: Optional[float] = Query(None),
-    target_tempo: Optional[float] = Query(None),
-    min_popularity: Optional[int] = Query(None),
-    max_popularity: Optional[int] = Query(None),
-    market: Optional[str] = Query(None),
+    seed_tracks: str | None = Query(None, description="Comma-separated track IDs/URIs"),
+    seed_artists: str | None = Query(None, description="Comma-separated artist IDs/URIs"),
+    seed_genres: str | None = Query(None, description="Comma-separated genres"),
+    target_energy: float | None = Query(None),
+    target_valence: float | None = Query(None),
+    target_danceability: float | None = Query(None),
+    target_acousticness: float | None = Query(None),
+    target_instrumentalness: float | None = Query(None),
+    target_tempo: float | None = Query(None),
+    min_popularity: int | None = Query(None),
+    max_popularity: int | None = Query(None),
+    market: str | None = Query(None),
     limit: int = Query(20, ge=1, le=100)
 ):
     """Direct wrapper for Spotify Recommendations API using seeds and target audio features (GET)."""
@@ -3187,7 +3187,7 @@ def api_get_taste_profile(
 
 
 class PlaylistCompareRequest(BaseModel):
-    playlist_ids: List[str]
+    playlist_ids: list[str]
 
 
 @app.post("/api/playlist/compare")
@@ -3376,34 +3376,34 @@ def api_get_playlist_freshness(
 # ==============================================================================
 
 class SaveTracksPayload(BaseModel):
-    track_ids: List[str]
+    track_ids: list[str]
 
 
 class RemoveTracksPayload(BaseModel):
-    track_ids: List[str]
+    track_ids: list[str]
 
 
 class CheckTracksPayload(BaseModel):
-    track_ids: List[str]
+    track_ids: list[str]
 
 
 class SaveAlbumsPayload(BaseModel):
-    album_ids: List[str]
+    album_ids: list[str]
 
 
 class RemoveAlbumsPayload(BaseModel):
-    album_ids: List[str]
+    album_ids: list[str]
 
 
 class CheckAlbumsPayload(BaseModel):
-    album_ids: List[str]
+    album_ids: list[str]
 
 
 @app.get("/api/library/tracks")
 def api_get_saved_tracks(
     limit: int = Query(20, ge=1, le=50),
     offset: int = Query(0, ge=0),
-    market: Optional[str] = Query(None)
+    market: str | None = Query(None)
 ):
     """List tracks saved in the current user's Liked Songs library."""
     client = _get_valid_user_client()
@@ -3534,7 +3534,7 @@ def api_check_saved_tracks(payload: CheckTracksPayload):
 def api_get_saved_albums(
     limit: int = Query(20, ge=1, le=50),
     offset: int = Query(0, ge=0),
-    market: Optional[str] = Query(None)
+    market: str | None = Query(None)
 ):
     """Fetch albums saved in the current user's library."""
     client = _get_valid_user_client()
@@ -3675,7 +3675,7 @@ def api_check_saved_albums(payload: CheckAlbumsPayload):
 @app.get("/api/browse/track")
 def api_browse_track(
     track_id: str = Query(..., description="Spotify track ID, URI, or title"),
-    market: Optional[str] = Query(None)
+    market: str | None = Query(None)
 ):
     """Inspect full track metadata including ISRC, popularity, preview URL, and album details."""
     client = _get_valid_user_client() or public_sp
@@ -3734,7 +3734,7 @@ def api_browse_track(
 @app.get("/api/browse/album")
 def api_browse_album(
     album_id: str = Query(..., description="Spotify album ID, URI, or title"),
-    market: Optional[str] = Query(None)
+    market: str | None = Query(None)
 ):
     """Inspect album details, label, copyright, and tracklist."""
     client = _get_valid_user_client() or public_sp
@@ -3841,10 +3841,10 @@ def api_browse_artist(
 @app.get("/api/browse/artist/albums")
 def api_browse_artist_albums(
     artist_id: str = Query(..., description="Spotify artist ID, URI, or name"),
-    include_groups: Optional[str] = Query("album,single", description="album,single,appears_on,compilation"),
+    include_groups: str | None = Query("album,single", description="album,single,appears_on,compilation"),
     limit: int = Query(20, ge=1, le=50),
     offset: int = Query(0, ge=0),
-    country: Optional[str] = Query(None)
+    country: str | None = Query(None)
 ):
     """Get all albums, singles, and compilations by an artist."""
     client = _get_valid_user_client() or public_sp
@@ -3904,17 +3904,17 @@ def api_browse_artist_albums(
 
 class CreateActorPlaylistRequest(BaseModel):
     actor_name: str
-    playlist_name: Optional[str] = None
-    max_movies: Optional[int] = 10
-    max_songs_per_movie: Optional[int] = 3
-    specific_movies: Optional[str] = None
-    sort_by: Optional[str] = "popularity"
-    public: Optional[bool] = True
+    playlist_name: str | None = None
+    max_movies: int | None = 10
+    max_songs_per_movie: int | None = 3
+    specific_movies: str | None = None
+    sort_by: str | None = "popularity"
+    public: bool | None = True
 
 class AddMovieSongsRequest(BaseModel):
     playlist_id: str
     movie_name: str
-    max_songs: Optional[int] = 5
+    max_songs: int | None = 5
 
 @app.post("/api/playlist/create_actor")
 def create_actor_playlist_endpoint(payload: CreateActorPlaylistRequest):
@@ -4029,20 +4029,20 @@ def get_artist_network_endpoint(artist: str = Query(..., description="Target art
 def serve_guide():
     """Serves the tools guide & architecture documentation page."""
     template_path = BASE_DIR / "templates" / "guide.html"
-    with open(template_path, "r", encoding="utf-8") as f:
+    with open(template_path, encoding="utf-8") as f:
         return f.read()
 
 @app.get("/tools", response_class=HTMLResponse)
 def serve_tools():
     """Serves the new tools (shuffle, dedupe, combine) frontend page."""
     template_path = BASE_DIR / "templates" / "tools.html"
-    with open(template_path, "r", encoding="utf-8") as f:
+    with open(template_path, encoding="utf-8") as f:
         return f.read()
 
 @app.get("/", response_class=HTMLResponse)
 def serve_ui():
     template_path = BASE_DIR / "templates" / "index.html"
-    with open(template_path, "r", encoding="utf-8") as f:
+    with open(template_path, encoding="utf-8") as f:
         return f.read()
 
 

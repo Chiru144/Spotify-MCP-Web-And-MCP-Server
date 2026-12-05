@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import List
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client
 import spotipy
@@ -40,12 +40,12 @@ def get_current_playback() -> str:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
 def play_track(
-    device_id: Optional[str] = None,
-    context_uri: Optional[str] = None,
-    uris: Optional[list[str]] = None,
-    uri: Optional[str] = None,
-    offset_position: Optional[int] = None,
-    position_ms: Optional[int] = None,
+    device_id: str | None = None,
+    context_uri: str | None = None,
+    uris: list[str] | None = None,
+    uri: str | None = None,
+    offset_position: int | None = None,
+    position_ms: int | None = None,
 ) -> str:
     """Start or resume playback.
     Args:
@@ -100,7 +100,7 @@ def play_track(
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def play_song(uri: Optional[str] = None, context_uri: Optional[str] = None) -> str:
+def play_song(uri: str | None = None, context_uri: str | None = None) -> str:
     """Resume playback or play a specific song/album/playlist by URI."""
     return play_track(uri=uri, context_uri=context_uri)
 
@@ -319,11 +319,11 @@ def spotify_now_playing() -> str:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
 def spotify_play(
-    uri: Optional[str] = None,
-    uris: Optional[List[str]] = None,
-    context_uri: Optional[str] = None,
-    device_id: Optional[str] = None,
-    position_ms: Optional[int] = None
+    uri: str | None = None,
+    uris: list[str] | None = None,
+    context_uri: str | None = None,
+    device_id: str | None = None,
+    position_ms: int | None = None
 ) -> str:
     """Start or resume playback (accepts track, album, or playlist URIs)."""
     if uri:
@@ -340,7 +340,7 @@ def spotify_play(
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_pause(device_id: Optional[str] = None) -> str:
+def spotify_pause(device_id: str | None = None) -> str:
     """Pause playback."""
     try:
         sp = get_spotify_client()
@@ -351,7 +351,7 @@ def spotify_pause(device_id: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def spotify_resume(device_id: Optional[str] = None) -> str:
+def spotify_resume(device_id: str | None = None) -> str:
     """Resume active playback."""
     try:
         sp = get_spotify_client()
@@ -362,7 +362,7 @@ def spotify_resume(device_id: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def spotify_skip_next(device_id: Optional[str] = None) -> str:
+def spotify_skip_next(device_id: str | None = None) -> str:
     """Skip to the next track in the queue."""
     try:
         sp = get_spotify_client()
@@ -373,7 +373,7 @@ def spotify_skip_next(device_id: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def spotify_skip_previous(device_id: Optional[str] = None) -> str:
+def spotify_skip_previous(device_id: str | None = None) -> str:
     """Skip back to the previous track."""
     try:
         sp = get_spotify_client()
@@ -384,7 +384,7 @@ def spotify_skip_previous(device_id: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def spotify_add_to_queue(uri: str, device_id: Optional[str] = None) -> str:
+def spotify_add_to_queue(uri: str, device_id: str | None = None) -> str:
     """Add a track URI to the user's current playback queue."""
     try:
         sp = get_spotify_client()
@@ -413,7 +413,7 @@ def spotify_transfer_playback(device_id: str, play: bool = False) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_set_volume(volume_percent: int, device_id: Optional[str] = None) -> str:
+def spotify_set_volume(volume_percent: int, device_id: str | None = None) -> str:
     """Set playback volume (0–100)."""
     if not (0 <= volume_percent <= 100):
         return "Volume percent must be between 0 and 100."
@@ -426,7 +426,7 @@ def spotify_set_volume(volume_percent: int, device_id: Optional[str] = None) -> 
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_seek(position_ms: int, device_id: Optional[str] = None) -> str:
+def spotify_seek(position_ms: int, device_id: str | None = None) -> str:
     """Seek to a specific timestamp in the current track."""
     try:
         sp = get_spotify_client()
@@ -437,7 +437,7 @@ def spotify_seek(position_ms: int, device_id: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_set_repeat(state: str, device_id: Optional[str] = None) -> str:
+def spotify_set_repeat(state: str, device_id: str | None = None) -> str:
     """Set repeat mode (off, context, or track)."""
     if state not in ['track', 'context', 'off']:
         return "State must be 'track', 'context', or 'off'."
@@ -450,7 +450,7 @@ def spotify_set_repeat(state: str, device_id: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_toggle_shuffle(state: Optional[bool] = None, device_id: Optional[str] = None) -> str:
+def spotify_toggle_shuffle(state: bool | None = None, device_id: str | None = None) -> str:
     """Toggle shuffle mode on or off."""
     try:
         sp = get_spotify_client()

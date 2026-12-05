@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import Any
 import requests
 import os
 import urllib.parse
@@ -12,7 +12,7 @@ try:
 except ImportError:
     from duckduckgo_search import DDGS
 
-def tmdb_get_credentials() -> tuple[Optional[str], Optional[str]]:
+def tmdb_get_credentials() -> tuple[str | None, str | None]:
     """Resolve TMDB token or API key from environment variables.
     
     Accepts either TMDB_API_KEY or TMDB_READ_ACCESS_TOKEN (any single one is sufficient).
@@ -45,7 +45,7 @@ def tmdb_get_credentials() -> tuple[Optional[str], Optional[str]]:
     return bearer_token, v3_key
 
 
-def tmdb_get_auth_headers() -> Dict[str, str]:
+def tmdb_get_auth_headers() -> dict[str, str]:
     """Return authorization headers for TMDB API."""
     bearer_token, _ = tmdb_get_credentials()
     headers = {"accept": "application/json"}
@@ -54,16 +54,16 @@ def tmdb_get_auth_headers() -> Dict[str, str]:
     return headers
 
 
-def tmdb_get_auth_params() -> Dict[str, str]:
+def tmdb_get_auth_params() -> dict[str, str]:
     """Return query params if API key is used for authentication."""
     bearer_token, v3_key = tmdb_get_credentials()
-    params: Dict[str, str] = {}
+    params: dict[str, str] = {}
     if not bearer_token and v3_key:
         params["api_key"] = v3_key
     return params
 
 
-def tmdb_search_person(actor_name: str) -> Optional[Dict[str, Any]]:
+def tmdb_search_person(actor_name: str) -> dict[str, Any] | None:
     """Search TMDB for a person by name and return top matching person details."""
     headers = tmdb_get_auth_headers()
     params = tmdb_get_auth_params()
@@ -90,7 +90,7 @@ def tmdb_search_person(actor_name: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def tmdb_get_actor_movie_credits(person_id: int, sort_by: str = "popularity") -> List[Dict[str, Any]]:
+def tmdb_get_actor_movie_credits(person_id: int, sort_by: str = "popularity") -> list[dict[str, Any]]:
     """Fetch movie credits for an actor from TMDB.
     
     Args:
@@ -108,7 +108,7 @@ def tmdb_get_actor_movie_credits(person_id: int, sort_by: str = "popularity") ->
             cast_entries = data.get("cast", [])
 
             # Filter valid movie titles and deduplicate
-            unique_movies: Dict[int, Dict[str, Any]] = {}
+            unique_movies: dict[int, dict[str, Any]] = {}
             for entry in cast_entries:
                 movie_id = entry.get("id")
                 title = entry.get("title") or entry.get("original_title")
@@ -136,7 +136,7 @@ def tmdb_get_actor_movie_credits(person_id: int, sort_by: str = "popularity") ->
     return []
 
 
-def tmdb_search_movie_details(movie_name: str, limit: int = 5) -> List[Dict[str, Any]]:
+def tmdb_search_movie_details(movie_name: str, limit: int = 5) -> list[dict[str, Any]]:
     """Search TMDB for movies matching a name."""
     headers = tmdb_get_auth_headers()
     params = tmdb_get_auth_params()
@@ -153,7 +153,7 @@ def tmdb_search_movie_details(movie_name: str, limit: int = 5) -> List[Dict[str,
     return []
 
 
-def tmdb_get_person_profile(person_id: int) -> Optional[Dict[str, Any]]:
+def tmdb_get_person_profile(person_id: int) -> dict[str, Any] | None:
     """Get full biographical details for a person from TMDB."""
     headers = tmdb_get_auth_headers()
     params = tmdb_get_auth_params()
@@ -168,7 +168,7 @@ def tmdb_get_person_profile(person_id: int) -> Optional[Dict[str, Any]]:
     return None
 
 
-def ddg_web_search(query: str, max_results: int = 5) -> List[Dict[str, str]]:
+def ddg_web_search(query: str, max_results: int = 5) -> list[dict[str, str]]:
     """Execute a web search using DuckDuckGo and return list of result items."""
     try:
         with DDGS() as ddgs:
@@ -185,12 +185,12 @@ def ddg_web_search(query: str, max_results: int = 5) -> List[Dict[str, str]]:
         return []
 
 
-def ddg_find_soundtrack_songs(movie_name: str, max_songs: int = 5) -> List[str]:
+def ddg_find_soundtrack_songs(movie_name: str, max_songs: int = 5) -> list[str]:
     """Search DuckDuckGo to extract known soundtrack song titles for a movie.
     
     Helps discover regional or non-standard soundtrack track names to search on Spotify.
     """
-    song_titles: List[str] = []
+    song_titles: list[str] = []
     queries = [
         f'"{movie_name}" soundtrack tracklist songs',
         f'"{movie_name}" movie songs list',
@@ -227,7 +227,7 @@ def ddg_find_soundtrack_songs(movie_name: str, max_songs: int = 5) -> List[str]:
     return song_titles[:max_songs]
 
 
-def scrape_actor_movies_from_web(actor_name: str) -> List[str]:
+def scrape_actor_movies_from_web(actor_name: str) -> list[str]:
     """Search Wikipedia to extract the filmography for an actor as a tertiary fallback."""
     s = requests.Session()
     s.headers.update({
@@ -261,7 +261,7 @@ def scrape_actor_movies_from_web(actor_name: str) -> List[str]:
     if not urls:
         return []
 
-    movies: List[str] = []
+    movies: list[str] = []
     excluded_keywords = {
         "title", "film", "role", "notes", "year", "director", "ref", "awards",
         "work", "character", "episodes", "episode", "season", "soundtrack", "album"
@@ -287,7 +287,7 @@ def scrape_actor_movies_from_web(actor_name: str) -> List[str]:
             continue
 
     seen = set()
-    unique_movies: List[str] = []
+    unique_movies: list[str] = []
     for m in movies:
         norm = m.lower()
         if norm not in seen:
@@ -297,7 +297,7 @@ def scrape_actor_movies_from_web(actor_name: str) -> List[str]:
     return unique_movies
 
 
-def get_actor_filmography(actor_name: str, limit: int = 30, sort_by: str = "popularity") -> Dict[str, Any]:
+def get_actor_filmography(actor_name: str, limit: int = 30, sort_by: str = "popularity") -> dict[str, Any]:
     """Retrieve an actor's filmography using a multi-tiered strategy:
     1. TMDB (Primary - high accuracy, characters, release dates)
     2. DuckDuckGo Search (Secondary - handles regional / unindexed names)
@@ -332,7 +332,7 @@ def get_actor_filmography(actor_name: str, limit: int = 30, sort_by: str = "popu
 
     # Tier 3: DuckDuckGo Search
     ddg_results = ddg_web_search(f"{actor_name} filmography movies list", max_results=5)
-    extracted: List[str] = []
+    extracted: list[str] = []
     for r in ddg_results:
         snippets = f"{r['title']} {r['body']}"
         quoted = re.findall(r'["“]([^"”]{3,40})["”]', snippets)
@@ -379,7 +379,7 @@ def _normalize_title(text: str) -> str:
 
 
 def soundtrack_title_matches(movie_name: str, spotify_name: str, allow_plain: bool = True,
-                             language: Optional[str] = None) -> bool:
+                             language: str | None = None) -> bool:
     """Strictly check whether a Spotify album/track name belongs to `movie_name`.
 
     Understands names like 'Song (From "Movie")' and 'Movie (Original Motion Picture
@@ -414,27 +414,27 @@ def soundtrack_title_matches(movie_name: str, spotify_name: str, allow_plain: bo
     return False
 
 
-def _year_close(spotify_date: str, release_year: Optional[str], tolerance: int = 2) -> bool:
+def _year_close(spotify_date: str, release_year: str | None, tolerance: int = 2) -> bool:
     try:
         return abs(int(spotify_date[:4]) - int(str(release_year)[:4])) <= tolerance
     except (TypeError, ValueError):
         return True
 
 
-def soundtrack_album_rank(album: Dict[str, Any]) -> tuple:
+def soundtrack_album_rank(album: dict[str, Any]) -> tuple:
     """Sort key: full song albums first, then singles ('Song (From "Movie")'), then score/trailer albums."""
     name = album.get("name", "")
     is_single = album.get("album_type") == "single" or bool(_FROM_MOVIE.search(name))
     return (bool(_SCORE_ONLY.search(name)), is_single, -(album.get("total_tracks") or 0))
 
 
-def is_full_soundtrack_album(album: Dict[str, Any]) -> bool:
+def is_full_soundtrack_album(album: dict[str, Any]) -> bool:
     return soundtrack_album_rank(album)[:2] == (False, False)
 
 
-def web_find_spotify_soundtrack(sp: spotipy.Spotify, movie_name: str, release_year: Optional[str] = None,
-                                language: Optional[str] = None, market: Optional[str] = None,
-                                max_lookups: int = 6) -> Dict[str, Any]:
+def web_find_spotify_soundtrack(sp: spotipy.Spotify, movie_name: str, release_year: str | None = None,
+                                language: str | None = None, market: str | None = None,
+                                max_lookups: int = 6) -> dict[str, Any]:
     """Find a movie's soundtrack on Spotify through web search.
 
     Spotify's own search misses many (especially regional) soundtracks, while web search
@@ -450,8 +450,8 @@ def web_find_spotify_soundtrack(sp: spotipy.Spotify, movie_name: str, release_ye
         f"site:open.spotify.com {movie_name} {extra} soundtrack",
     ]
     seen: set = set()
-    albums: List[Dict[str, Any]] = []
-    tracks: List[Dict[str, Any]] = []
+    albums: list[dict[str, Any]] = []
+    tracks: list[dict[str, Any]] = []
     budget = [max_lookups]  # Spotify API calls left; keeps actor-wide runs clear of rate limits
 
     def consider_album(album_id: str) -> None:
@@ -470,7 +470,7 @@ def web_find_spotify_soundtrack(sp: spotipy.Spotify, movie_name: str, release_ye
         albums.append(album)
 
     for q in queries:
-        links: Dict[tuple, bool] = {}
+        links: dict[tuple, bool] = {}
         for result in ddg_web_search(" ".join(q.split()), max_results=8):
             # Page titles look like 'Movie (Original Motion Picture Soundtrack) - Album by X | Spotify'
             page_title = re.split(r"\s+[-–|]\s+(?:album|ep|single|compilation|song)\b|\s+[-–|]\s+spotify",
@@ -504,7 +504,7 @@ def web_find_spotify_soundtrack(sp: spotipy.Spotify, movie_name: str, release_ye
 
 
 def fetch_tracks_for_movie(sp: spotipy.Spotify, movie_name: str, max_songs: int = 5,
-                           release_year: Optional[str] = None) -> List[Dict[str, str]]:
+                           release_year: str | None = None) -> list[dict[str, str]]:
     """Search Spotify for soundtrack albums and songs from a movie.
 
     Uses a 4-tier matching engine (strict title matching throughout):
@@ -513,10 +513,10 @@ def fetch_tracks_for_movie(sp: spotipy.Spotify, movie_name: str, max_songs: int 
     3. Spotify Track search ('Song (From "Movie")' or a matching album)
     4. DuckDuckGo tracklist discovery + Spotify direct search
     """
-    tracks: List[Dict[str, str]] = []
+    tracks: list[dict[str, str]] = []
     seen_uris = set()
 
-    def add_track(item: Dict[str, Any], album_name: str) -> bool:
+    def add_track(item: dict[str, Any], album_name: str) -> bool:
         """Append a track; returns True once max_songs is reached."""
         uri = item.get("uri")
         if uri and uri not in seen_uris:
@@ -531,7 +531,7 @@ def fetch_tracks_for_movie(sp: spotipy.Spotify, movie_name: str, max_songs: int 
             })
         return len(tracks) >= max_songs
 
-    def track_matches(item: Dict[str, Any]) -> bool:
+    def track_matches(item: dict[str, Any]) -> bool:
         album = item.get("album", {})
         if release_year and not _year_close(album.get("release_date", ""), release_year):
             return False
@@ -546,7 +546,7 @@ def fetch_tracks_for_movie(sp: spotipy.Spotify, movie_name: str, max_songs: int 
         movie_name
     ]
 
-    candidates: Dict[str, Dict[str, Any]] = {}
+    candidates: dict[str, dict[str, Any]] = {}
     for query in album_queries:
         try:
             album_results = sp.search(q=query, type="album", limit=5)
@@ -559,7 +559,7 @@ def fetch_tracks_for_movie(sp: spotipy.Spotify, movie_name: str, max_songs: int 
         if any(is_full_soundtrack_album(a) for a in candidates.values()):
             break
     albums = sorted(candidates.values(), key=soundtrack_album_rank)
-    web_tracks: List[Dict[str, Any]] = []
+    web_tracks: list[dict[str, Any]] = []
 
     # Strategy 2: Spotify search found no full soundtrack album -> find its Spotify page via web search
     if not albums or not is_full_soundtrack_album(albums[0]):

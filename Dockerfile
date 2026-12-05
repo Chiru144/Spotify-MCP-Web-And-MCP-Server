@@ -4,7 +4,7 @@
 #
 #   docker build -t spotify-soundtrack-mcp .
 #   docker run -i --rm -e SPOTIPY_CLIENT_ID=your_client_id spotify-soundtrack-mcp
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

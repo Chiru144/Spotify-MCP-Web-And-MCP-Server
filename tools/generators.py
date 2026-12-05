@@ -4,7 +4,7 @@ Each generator previews its picks by default and only creates a playlist when `c
 They use the local library cache where it helps (songs you already like) and search otherwise.
 """
 import random
-from typing import Optional, List, Dict, Any
+from typing import Optional, Any
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client, _format_duration
 from tools import discovery
@@ -17,8 +17,8 @@ def _not_synced() -> str:
     return "Your library isn't cached yet. Run spotify_sync_library first, or pass from_library=False to pick from all of Spotify."
 
 
-def _finish(sp, title: str, tracks: List[Dict[str, Any]], create: bool, name: Optional[str],
-            public: bool, notes: List[str] = ()) -> str:
+def _finish(sp, title: str, tracks: list[dict[str, Any]], create: bool, name: str | None,
+            public: bool, notes: list[str] = ()) -> str:
     """Preview the picks, or create the playlist and add them when `create` is True."""
     if not tracks:
         return f"{title}: no tracks found."
@@ -43,14 +43,14 @@ def _finish(sp, title: str, tracks: List[Dict[str, Any]], create: bool, name: Op
 
 @mcp.tool(annotations=GENERATOR_ANNOTATIONS)
 def spotify_vibe_playlist(
-    mood: Optional[str] = None,
-    target_energy: Optional[float] = None,
-    target_valence: Optional[float] = None,
-    genres: Optional[List[str]] = None,
+    mood: str | None = None,
+    target_energy: float | None = None,
+    target_valence: float | None = None,
+    genres: list[str] | None = None,
     from_library: bool = True,
     limit: int = 30,
     create: bool = False,
-    name: Optional[str] = None,
+    name: str | None = None,
     public: bool = False
 ) -> str:
     """Build a playlist for a mood or an energy/valence target, from songs you already like (cached library) or from all of Spotify.
@@ -79,7 +79,7 @@ def spotify_vibe_playlist(
             if not library:
                 return _not_synced()
             genre_list = [genres] if isinstance(genres, str) else genres
-            report: Dict[str, Any] = {}
+            report: dict[str, Any] = {}
             tracks = discovery.pick_by_vibe(sp, library.get("tracks", []), target, limit, genres=genre_list, report=report)
             note = (f"Estimated a vibe for {report['placed']} of {len(library.get('tracks', []))} cached tracks "
                     f"(genre searches: {', '.join(report['genres'])}; plus words in track, album and playlist names). "
@@ -98,7 +98,7 @@ def spotify_radio_playlist(
     seed: str,
     limit: int = 30,
     create: bool = False,
-    name: Optional[str] = None,
+    name: str | None = None,
     public: bool = False
 ) -> str:
     """Build an artist radio playlist: the seed artist's songs mixed with songs by the artists they collaborate with.
@@ -138,12 +138,12 @@ def spotify_radio_playlist(
 @mcp.tool(annotations=GENERATOR_ANNOTATIONS)
 def spotify_era_playlist(
     start_year: int,
-    end_year: Optional[int] = None,
-    genres: Optional[List[str]] = None,
+    end_year: int | None = None,
+    genres: list[str] | None = None,
     from_library: bool = False,
     limit: int = 30,
     create: bool = False,
-    name: Optional[str] = None,
+    name: str | None = None,
     public: bool = False
 ) -> str:
     """Build a playlist of songs released in a year range (e.g. 1990-1999), optionally limited to genres or to your cached library.
@@ -181,10 +181,10 @@ def spotify_era_playlist(
 
 @mcp.tool(annotations=GENERATOR_ANNOTATIONS)
 def spotify_time_capsule_playlist(
-    year: Optional[int] = None,
+    year: int | None = None,
     limit: int = 30,
     create: bool = False,
-    name: Optional[str] = None,
+    name: str | None = None,
     public: bool = False
 ) -> str:
     """Build a time capsule playlist: the songs you saved in a given year (from your cached library),

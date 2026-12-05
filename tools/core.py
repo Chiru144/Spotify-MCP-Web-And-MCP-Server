@@ -3,7 +3,7 @@ import re
 import threading
 import urllib.parse
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Any
 from dotenv import load_dotenv
 
 # Prevent local mcp.py from shadowing the installed 'mcp' package
@@ -152,12 +152,12 @@ def _unavailable(feature: str) -> str:
             "(2026 Web API changes), so this tool cannot return them.")
 
 
-def _followers(obj: Dict[str, Any]) -> Optional[int]:
+def _followers(obj: dict[str, Any]) -> int | None:
     """Follower count, or None now that Spotify returns null followers for artists."""
     return (obj.get("followers") or {}).get("total")
 
 
-def _stats(obj: Dict[str, Any]) -> str:
+def _stats(obj: dict[str, Any]) -> str:
     """', Popularity: n/100, Followers: n' for the stats Spotify still returns (often none)."""
     parts = []
     if obj.get("popularity") is not None:

@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Any
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client, _clean_spotify_id, _format_duration, _stats
 from tools import discovery
@@ -212,9 +212,9 @@ def search_spotify(query: str, search_type: str = "track", limit: int = 5) -> st
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_search(
     query: str,
-    types: Optional[List[str]] = None,
+    types: list[str] | None = None,
     limit: int = 10,
-    market: Optional[str] = None
+    market: str | None = None
 ) -> str:
     """Search Spotify catalog for tracks, artists, albums, or playlists.
     
@@ -281,14 +281,14 @@ def spotify_search(
         return f"Error searching Spotify catalog: {str(e)}"
 
 
-def _track_line(idx: int, t: Dict[str, Any]) -> str:
+def _track_line(idx: int, t: dict[str, Any]) -> str:
     artists = ", ".join(a.get("name", "Unknown") for a in t.get("artists", []))
     album = (t.get("album") or {}).get("name", "Unknown Album")
     dur = _format_duration(t.get("duration_ms", 0))
     return f"{idx}. {t.get('name')} - {artists} ({dur}) [Album: {album}] (URI: {t.get('uri')})"
 
 
-def _as_list(value) -> List[str]:
+def _as_list(value) -> list[str]:
     if isinstance(value, str):
         return [v.strip() for v in value.split(",") if v.strip()]
     return [v for v in (value or []) if v]
@@ -373,13 +373,13 @@ def spotify_discover_by_artist(
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_discover_by_mood(
-    mood: Optional[str] = None,
-    seed_genres: Optional[List[str]] = None,
-    target_valence: Optional[float] = None,
-    target_energy: Optional[float] = None,
-    target_danceability: Optional[float] = None,
-    target_acousticness: Optional[float] = None,
-    target_tempo: Optional[float] = None,
+    mood: str | None = None,
+    seed_genres: list[str] | None = None,
+    target_valence: float | None = None,
+    target_energy: float | None = None,
+    target_danceability: float | None = None,
+    target_acousticness: float | None = None,
+    target_tempo: float | None = None,
     limit: int = 20
 ) -> str:
     """Discover tracks for a mood preset, a set of genres, or energy/valence targets.
@@ -422,9 +422,9 @@ def spotify_discover_by_mood(
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_genre_explorer(
-    genres: Optional[List[str]] = None,
+    genres: list[str] | None = None,
     limit: int = 15,
-    market: Optional[str] = None
+    market: str | None = None
 ) -> str:
     """Sample tracks across specific genres, or list suggested genres.
 
@@ -497,18 +497,18 @@ def spotify_discover_deep_cuts(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_get_recommendations(
     limit: int = 20,
-    seed_tracks: Optional[List[str]] = None,
-    seed_artists: Optional[List[str]] = None,
-    seed_genres: Optional[List[str]] = None,
-    target_energy: Optional[float] = None,
-    target_valence: Optional[float] = None,
-    target_danceability: Optional[float] = None,
-    target_acousticness: Optional[float] = None,
-    target_instrumentalness: Optional[float] = None,
-    target_tempo: Optional[float] = None,
-    min_popularity: Optional[int] = None,
-    max_popularity: Optional[int] = None,
-    market: Optional[str] = None
+    seed_tracks: list[str] | None = None,
+    seed_artists: list[str] | None = None,
+    seed_genres: list[str] | None = None,
+    target_energy: float | None = None,
+    target_valence: float | None = None,
+    target_danceability: float | None = None,
+    target_acousticness: float | None = None,
+    target_instrumentalness: float | None = None,
+    target_tempo: float | None = None,
+    min_popularity: int | None = None,
+    max_popularity: int | None = None,
+    market: str | None = None
 ) -> str:
     """Recommend tracks from seed tracks, artists and genres (songs by the seeds' collaborators plus genre picks).
 
@@ -564,11 +564,11 @@ def spotify_get_recommendations(
 
 def fetch_soundtrack_tracks_with_client(
     movie_title: str,
-    language_name: Optional[str] = None,
-    release_year: Optional[str] = None,
-    actor_name: Optional[str] = None,
-    sp: Optional[Any] = None
-) -> List[Dict[str, Any]]:
+    language_name: str | None = None,
+    release_year: str | None = None,
+    actor_name: str | None = None,
+    sp: Any | None = None
+) -> list[dict[str, Any]]:
     """Searches Spotify for movie soundtrack tracks using client credentials or user client.
     
     Args:
@@ -612,7 +612,7 @@ def fetch_soundtrack_tracks_with_client(
         def is_fuzzy_match(movie: str, target: str, lang: str = None) -> bool:
             return soundtrack_title_matches(movie, target, language=lang)
 
-        def format_track(t: Dict[str, Any], album: Dict[str, Any], popularity: int) -> Dict[str, Any]:
+        def format_track(t: dict[str, Any], album: dict[str, Any], popularity: int) -> dict[str, Any]:
             return {
                 "name": t.get("name"),
                 "artist": ", ".join(a.get("name", "Unknown") for a in t.get("artists", [])),
@@ -810,10 +810,10 @@ def fetch_soundtrack_tracks_with_client(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def fetch_soundtrack_tracks(
     movie_title: str,
-    language_name: Optional[str] = None,
-    release_year: Optional[str] = None,
-    actor_name: Optional[str] = None
-) -> List[Dict[str, Any]]:
+    language_name: str | None = None,
+    release_year: str | None = None,
+    actor_name: str | None = None
+) -> list[dict[str, Any]]:
     """Searches Spotify for movie soundtrack tracks using titles, language, release year, or actor name with fuzzy matching.
     
     Args:

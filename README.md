@@ -73,7 +73,7 @@ The MCP server is listed in the [official MCP Registry](https://registry.modelco
 pip install spotify-soundtrack-mcp spotify-mcp-web
 ```
 
-You need Python 3.10 or later. Installing `spotify-mcp-web` also installs `spotify-soundtrack-mcp`. If you don't want the web studio, install only `spotify-soundtrack-mcp`.
+You need Python 3.11 or later. Installing `spotify-mcp-web` also installs `spotify-soundtrack-mcp`. If you don't want the web studio, install only `spotify-soundtrack-mcp`.
 
 ### 2. Configure
 
@@ -174,7 +174,7 @@ All 115 tools load by default (`SPOTIFY_TOOLSETS=all`); pass `-e SPOTIFY_TOOLSET
 ## Prerequisites
 
 To run from source instead of PyPI, make sure you have the following installed:
-- [Python 3.10+](https://www.python.org/downloads/)
+- [Python 3.11+](https://www.python.org/downloads/)
 - [Git](https://git-scm.com/)
 
 You will also need developer API credentials for:

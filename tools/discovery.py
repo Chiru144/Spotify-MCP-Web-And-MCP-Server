@@ -7,7 +7,8 @@ number of Spotify calls small and bounded.
 """
 import random
 from collections import Counter
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any
+from collections.abc import Iterable
 
 # Genres that work with search's `genre:` filter (replaces /recommendations/available-genre-seeds)
 GENRES = [
@@ -67,12 +68,12 @@ NAME_HINTS = {
 }
 
 
-def _image(obj: Dict[str, Any]) -> Optional[str]:
+def _image(obj: dict[str, Any]) -> str | None:
     images = obj.get("images") or []
     return images[0].get("url") if images else None
 
 
-def find_artist(sp, artist: str) -> Optional[Dict[str, Any]]:
+def find_artist(sp, artist: str) -> dict[str, Any] | None:
     """Resolve an artist name, ID, URI or link to a Spotify artist object."""
     text = artist.strip()
     ref = text.split("?")[0].rstrip("/").split("/")[-1].split(":")[-1]
@@ -85,18 +86,18 @@ def find_artist(sp, artist: str) -> Optional[Dict[str, Any]]:
     return items[0] if items else None
 
 
-def artist_tracks(sp, artist: Dict[str, Any], limit: int = 20) -> List[Dict[str, Any]]:
+def artist_tracks(sp, artist: dict[str, Any], limit: int = 20) -> list[dict[str, Any]]:
     """Songs the artist performs on, via a name search (`artist:` filters return only 5 results)."""
     items = sp.search(q=artist["name"], type="track", limit=limit).get("tracks", {}).get("items", [])
     return [t for t in items if t and artist["id"] in [a.get("id") for a in t.get("artists", [])]]
 
 
-def collaborators(sp, artist: Dict[str, Any], tracks: Optional[List[Dict[str, Any]]] = None,
-                  limit: int = 10) -> List[Dict[str, Any]]:
+def collaborators(sp, artist: dict[str, Any], tracks: list[dict[str, Any]] | None = None,
+                  limit: int = 10) -> list[dict[str, Any]]:
     """Artists who share the most songs with `artist`, standing in for related-artists."""
     tracks = artist_tracks(sp, artist, limit=30) if tracks is None else tracks
     counts: Counter = Counter()
-    info: Dict[str, Dict[str, Any]] = {}
+    info: dict[str, dict[str, Any]] = {}
     for t in tracks:
         for a in t.get("artists", []):
             if a.get("id") and a["id"] != artist["id"]:
@@ -105,8 +106,8 @@ def collaborators(sp, artist: Dict[str, Any], tracks: Optional[List[Dict[str, An
     return [dict(info[aid], shared_tracks=n) for aid, n in counts.most_common(limit)]
 
 
-def tracks_by_artists(sp, artists: Iterable[Dict[str, Any]], per_artist: int = 3,
-                      exclude: Iterable[str] = ()) -> List[Dict[str, Any]]:
+def tracks_by_artists(sp, artists: Iterable[dict[str, Any]], per_artist: int = 3,
+                      exclude: Iterable[str] = ()) -> list[dict[str, Any]]:
     """A few songs from each artist (one search call per artist)."""
     seen = set(exclude)
     out = []
@@ -122,7 +123,7 @@ def tracks_by_artists(sp, artists: Iterable[Dict[str, Any]], per_artist: int = 3
     return out
 
 
-def genre_tracks(sp, genres: List[str], limit: int = 15) -> List[Dict[str, Any]]:
+def genre_tracks(sp, genres: list[str], limit: int = 15) -> list[dict[str, Any]]:
     """Songs for each genre via search's `genre:` filter, falling back to a plain search."""
     genres = [g for g in genres if g][:5]
     if not genres:
@@ -141,15 +142,15 @@ def genre_tracks(sp, genres: List[str], limit: int = 15) -> List[Dict[str, Any]]
     return out[:limit]
 
 
-def mood_tracks(sp, mood: Optional[str], genres: Optional[List[str]] = None, limit: int = 20) -> List[Dict[str, Any]]:
+def mood_tracks(sp, mood: str | None, genres: list[str] | None = None, limit: int = 20) -> list[dict[str, Any]]:
     """Songs for a mood. Other users' playlists are off-limits to this app (403), so moods
     are matched through genres instead."""
     mood_key = (mood or "").lower().strip()
     return genre_tracks(sp, genres or MOOD_GENRES.get(mood_key) or [mood_key or "pop"], limit)
 
 
-def recommend(sp, seed_artists: List[str] = (), seed_tracks: List[str] = (), seed_genres: List[str] = (),
-              limit: int = 20) -> List[Dict[str, Any]]:
+def recommend(sp, seed_artists: list[str] = (), seed_tracks: list[str] = (), seed_genres: list[str] = (),
+              limit: int = 20) -> list[dict[str, Any]]:
     """Songs by the seeds' collaborators plus genre picks, standing in for /recommendations."""
     artist_ids = list(dict.fromkeys(a for a in seed_artists if a))
     exclude = set()
@@ -161,7 +162,7 @@ def recommend(sp, seed_artists: List[str] = (), seed_tracks: List[str] = (), see
         exclude.add(t.get("uri"))
         artist_ids += [a["id"] for a in t.get("artists", [])[:1] if a.get("id") not in artist_ids]
 
-    picks: List[Dict[str, Any]] = []
+    picks: list[dict[str, Any]] = []
     for artist_id in artist_ids[:2]:
         try:
             artist = sp.artist(artist_id)
@@ -179,7 +180,7 @@ def recommend(sp, seed_artists: List[str] = (), seed_tracks: List[str] = (), see
     return picks[:limit]
 
 
-def deep_cuts(sp, artist_or_album: str, limit: int = 15) -> Dict[str, Any]:
+def deep_cuts(sp, artist_or_album: str, limit: int = 15) -> dict[str, Any]:
     """Album tracks that are not among the artist's (or album's) top search results.
     Track popularity is no longer provided, so 'deep cut' means 'not one of the hits'."""
     artist = find_artist(sp, artist_or_album)
@@ -203,8 +204,8 @@ def deep_cuts(sp, artist_or_album: str, limit: int = 15) -> Dict[str, Any]:
     return {"name": album.get("name"), "image": _image(album), "tracks": cuts[:limit]}
 
 
-def vibe_target(mood: Optional[str] = None, energy: Optional[float] = None,
-                valence: Optional[float] = None) -> Optional[tuple]:
+def vibe_target(mood: str | None = None, energy: float | None = None,
+                valence: float | None = None) -> tuple | None:
     """(energy, valence) to aim for: explicit values win, then the mood's preset. None if neither is given."""
     base = MOOD_VIBES.get((mood or "").lower().strip())
     if energy is None and valence is None and not base:
@@ -219,13 +220,13 @@ def _vibe_distance(vibe: tuple, target: tuple) -> float:
     return sum((a - b) ** 2 for a, b in zip(vibe, target) if b is not None) ** 0.5
 
 
-def vibe_genres(target: tuple, count: int = 2, pool: Optional[Iterable[str]] = None) -> List[str]:
+def vibe_genres(target: tuple, count: int = 2, pool: Iterable[str] | None = None) -> list[str]:
     """Genres whose estimated (energy, valence) is closest to `target`."""
     candidates = [g for g in (pool or GENRE_VIBES) if g in GENRE_VIBES]
     return sorted(candidates, key=lambda g: _vibe_distance(GENRE_VIBES[g], target))[:count]
 
 
-def estimate_vibe(genres: Iterable[str]) -> Optional[tuple]:
+def estimate_vibe(genres: Iterable[str]) -> tuple | None:
     """Average estimated (energy, valence) of the known genres, or None."""
     vibes = [GENRE_VIBES[g] for g in genres if g in GENRE_VIBES]
     if not vibes:
@@ -233,7 +234,7 @@ def estimate_vibe(genres: Iterable[str]) -> Optional[tuple]:
     return (sum(e for e, _ in vibes) / len(vibes), sum(v for _, v in vibes) / len(vibes))
 
 
-def name_genres(track: Dict[str, Any]) -> List[str]:
+def name_genres(track: dict[str, Any]) -> list[str]:
     """Genres hinted at by words in the track's or album's name, or in the names of the user's
     playlists that hold it (cached tracks list those as `sources`, e.g. "playlist:Gym Hits")."""
     album = track.get("album")
@@ -249,7 +250,7 @@ def genre_artist_ids(sp, genre: str, limit: int = 30) -> set:
     return {a["id"] for t in items if t for a in t.get("artists", []) if a.get("id")}
 
 
-def tag_tracks(sp, tracks: List[Dict[str, Any]], genres: List[str], per_genre: int = 30) -> Dict[str, List[str]]:
+def tag_tracks(sp, tracks: list[dict[str, Any]], genres: list[str], per_genre: int = 30) -> dict[str, list[str]]:
     """Estimated genres per track URI: genres whose search results include one of the track's
     artists, plus genres hinted at by its name. Makes one paged search per genre (max 4 genres)."""
     tags = {t["uri"]: name_genres(t) for t in tracks if t.get("uri")}
@@ -262,9 +263,9 @@ def tag_tracks(sp, tracks: List[Dict[str, Any]], genres: List[str], per_genre: i
     return tags
 
 
-def pick_by_vibe(sp, tracks: List[Dict[str, Any]], target: tuple, limit: int = 30,
-                 max_distance: float = 0.35, genres: Optional[List[str]] = None,
-                 report: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+def pick_by_vibe(sp, tracks: list[dict[str, Any]], target: tuple, limit: int = 30,
+                 max_distance: float = 0.35, genres: list[str] | None = None,
+                 report: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Tracks (e.g. from the user's library) whose estimated vibe is close to `target`, closest first.
     `genres` are the genres to check the tracks against (default: the 4 closest to `target`).
     Each track gets `vibe_genres` and `vibe` keys; tracks with no estimate are left out.
@@ -282,8 +283,8 @@ def pick_by_vibe(sp, tracks: List[Dict[str, Any]], target: tuple, limit: int = 3
     return [t for _, t in scored[:limit]]
 
 
-def era_tracks(sp, start_year: int, end_year: int, genres: Optional[List[str]] = None,
-               limit: int = 30) -> List[Dict[str, Any]]:
+def era_tracks(sp, start_year: int, end_year: int, genres: list[str] | None = None,
+               limit: int = 30) -> list[dict[str, Any]]:
     """Songs released between two years via search's `year:` filter, optionally per genre."""
     years = f"{min(start_year, end_year)}-{max(start_year, end_year)}"
     queries = [f'year:{years} genre:"{g}"' for g in (genres or [])[:3]] or [f"year:{years}"]

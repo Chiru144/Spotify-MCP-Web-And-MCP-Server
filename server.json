@@ -3,7 +3,7 @@
   "name": "io.github.Chiru144/spotify-soundtrack-mcp",
   "title": "Spotify Soundtrack MCP",
   "description": "Spotify + TMDB tools: movie soundtrack playlists, playlist curation, taste stats and playback.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://github.com/Chiru144/Spotify-MCP-Web-And-MCP-Server",
   "repository": {
     "url": "https://github.com/Chiru144/Spotify-MCP-Web-And-MCP-Server",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "spotify-soundtrack-mcp",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import List
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client, _clean_spotify_id, _format_duration
 import spotipy
@@ -9,7 +9,7 @@ import spotipy
 def spotify_get_saved_tracks(
     limit: int = 20,
     offset: int = 0,
-    market: Optional[str] = None
+    market: str | None = None
 ) -> str:
     """List tracks saved in the current user's Liked Songs library.
     
@@ -48,7 +48,7 @@ def spotify_get_saved_tracks(
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_save_tracks(track_ids: List[str]) -> str:
+def spotify_save_tracks(track_ids: list[str]) -> str:
     """Save one or more tracks to the current user's Liked Songs library.
     
     Args:
@@ -71,7 +71,7 @@ def spotify_save_tracks(track_ids: List[str]) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True))
-def spotify_remove_saved_tracks(track_ids: List[str]) -> str:
+def spotify_remove_saved_tracks(track_ids: list[str]) -> str:
     """Remove one or more tracks from the current user's Liked Songs library.
     
     Args:
@@ -93,7 +93,7 @@ def spotify_remove_saved_tracks(track_ids: List[str]) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_check_saved_tracks(track_ids: List[str]) -> str:
+def spotify_check_saved_tracks(track_ids: list[str]) -> str:
     """Verify whether specific tracks exist in the current user's Liked Songs library.
     
     Args:
@@ -122,7 +122,7 @@ def spotify_check_saved_tracks(track_ids: List[str]) -> str:
 def spotify_get_saved_albums(
     limit: int = 20,
     offset: int = 0,
-    market: Optional[str] = None
+    market: str | None = None
 ) -> str:
     """Fetch albums saved in the current user's library.
     
@@ -161,7 +161,7 @@ def spotify_get_saved_albums(
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_save_albums(album_ids: List[str]) -> str:
+def spotify_save_albums(album_ids: list[str]) -> str:
     """Save one or more albums to the current user's library.
     
     Args:
@@ -183,7 +183,7 @@ def spotify_save_albums(album_ids: List[str]) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True))
-def spotify_remove_saved_albums(album_ids: List[str]) -> str:
+def spotify_remove_saved_albums(album_ids: list[str]) -> str:
     """Remove one or more albums from the current user's library.
     
     Args:
@@ -205,7 +205,7 @@ def spotify_remove_saved_albums(album_ids: List[str]) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_check_saved_albums(album_ids: List[str]) -> str:
+def spotify_check_saved_albums(album_ids: list[str]) -> str:
     """Verify whether specific albums exist in the current user's library.
     
     Args:

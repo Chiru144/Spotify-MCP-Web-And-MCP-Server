@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any, Tuple, Set
+from typing import Optional, List, Any
 import json
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client, _unavailable
@@ -9,10 +9,10 @@ from tools.tmdb_helpers import *
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
 def create_actor_playlist(
     actor_name: str,
-    playlist_name: Optional[str] = None,
+    playlist_name: str | None = None,
     max_movies: int = 10,
     max_songs_per_movie: int = 3,
-    specific_movies: Optional[str] = None,
+    specific_movies: str | None = None,
     sort_by: str = "popularity",
     public: bool = True
 ) -> str:
@@ -35,7 +35,7 @@ def create_actor_playlist(
 
         # Step 1: Discover movies
         source_note = ""
-        movie_years: Dict[str, str] = {}
+        movie_years: dict[str, str] = {}
         if specific_movies:
             movie_list = [m.strip() for m in specific_movies.split(",") if m.strip()]
             source_note = "User-specified list"
@@ -49,8 +49,8 @@ def create_actor_playlist(
             movie_years = {m["title"]: (m.get("release_date") or "")[:4] for m in movies[:max_movies]}
 
         # Step 2: Fetch tracks for each movie
-        all_tracks: List[Dict[str, str]] = []
-        track_breakdown: List[str] = []
+        all_tracks: list[dict[str, str]] = []
+        track_breakdown: list[str] = []
 
         for movie in movie_list:
             m_tracks = fetch_tracks_for_movie(sp, movie, max_songs=max_songs_per_movie,
@@ -165,7 +165,7 @@ def shuffle_playlist(playlist_id: str) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def add_tracks_to_playlist(playlist_id: str, track_uris: List[str]) -> str:
+def add_tracks_to_playlist(playlist_id: str, track_uris: list[str]) -> str:
     """Add a list of Spotify song URIs to an existing playlist.
     
     Args:
@@ -186,7 +186,7 @@ def add_tracks_to_playlist(playlist_id: str, track_uris: List[str]) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def combine_playlists(playlist_ids: List[str], new_name: str = "Combined Playlist", description: str = "Combined playlist from multiple sources.") -> str:
+def combine_playlists(playlist_ids: list[str], new_name: str = "Combined Playlist", description: str = "Combined playlist from multiple sources.") -> str:
     """Combines multiple Spotify playlists into a single new playlist.
     
     Args:
@@ -291,7 +291,7 @@ def dedupe_playlist(playlist_id: str) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
-def add_songs_to_playlist(playlist_id: str, song_uris: List[str]) -> str:
+def add_songs_to_playlist(playlist_id: str, song_uris: list[str]) -> str:
     """Add a list of Spotify song URIs to an existing playlist.
     
     Args:
@@ -348,7 +348,7 @@ def get_user_playlists(limit: int = 10) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def reorder_playlist_by_audio_features(playlist_id: str, feature: str = 'energy', order: str = 'desc', ascending: Optional[bool] = None) -> str:
+def reorder_playlist_by_audio_features(playlist_id: str, feature: str = 'energy', order: str = 'desc', ascending: bool | None = None) -> str:
     """Unavailable: Spotify no longer provides audio features (energy, valence, danceability, tempo) for
     Development Mode apps, so playlists cannot be sorted by them. The playlist is left unchanged.
 
@@ -361,7 +361,7 @@ def reorder_playlist_by_audio_features(playlist_id: str, feature: str = 'energy'
     return _unavailable("audio features (energy, valence, danceability, tempo)") + " The playlist was not changed."
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def update_playlist(playlist_id: str, name: Optional[str] = None, description: Optional[str] = None, public: Optional[bool] = None) -> str:
+def update_playlist(playlist_id: str, name: str | None = None, description: str | None = None, public: bool | None = None) -> str:
     """Update a playlist's name, description, or public status."""
     try:
         sp = get_spotify_client()
@@ -451,7 +451,7 @@ def spotify_get_my_playlists(limit: int = 50, offset: int = 0) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_get_playlist(playlist_id: str, fields: Optional[str] = None) -> str:
+def spotify_get_playlist(playlist_id: str, fields: str | None = None) -> str:
     """Fetch details and tracks of a specific playlist.
     
     Args:
@@ -567,8 +567,8 @@ def spotify_create_playlist(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
 def spotify_add_to_playlist(
     playlist_id: str,
-    uris: List[str],
-    position: Optional[int] = None
+    uris: list[str],
+    position: int | None = None
 ) -> str:
     """Append tracks to an existing playlist.
     
@@ -598,8 +598,8 @@ def spotify_add_to_playlist(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True, open_world_hint=True))
 def spotify_remove_from_playlist(
     playlist_id: str,
-    uris: List[str],
-    snapshot_id: Optional[str] = None
+    uris: list[str],
+    snapshot_id: str | None = None
 ) -> str:
     """Remove specific tracks from a playlist.
     
@@ -631,7 +631,7 @@ def spotify_reorder_playlist(
     range_start: int,
     insert_before: int,
     range_length: int = 1,
-    snapshot_id: Optional[str] = None
+    snapshot_id: str | None = None
 ) -> str:
     """Move or reorder track positions in a playlist.
     
@@ -660,10 +660,10 @@ def spotify_reorder_playlist(
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_update_playlist(
     playlist_id: str,
-    name: Optional[str] = None,
-    description: Optional[str] = None,
-    public: Optional[bool] = None,
-    collaborative: Optional[bool] = None
+    name: str | None = None,
+    description: str | None = None,
+    public: bool | None = None,
+    collaborative: bool | None = None
 ) -> str:
     """Modify playlist name, description, or privacy settings.
     
@@ -750,7 +750,7 @@ def spotify_get_playlist_cover(playlist_id: str) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_check_playlist_followers(playlist_id: str, user_ids: List[str]) -> str:
+def spotify_check_playlist_followers(playlist_id: str, user_ids: list[str]) -> str:
     """Check whether you follow (have saved) a playlist. Spotify no longer answers this for
     other users for Development Mode apps, so only your own user ID can be checked.
 
@@ -790,7 +790,7 @@ def _clean_playlist_id(pid: str) -> str:
     return pid.split("?")[0].split("/")[0]
 
 
-def _fetch_all_playlist_tracks(sp, playlist_id: str) -> List[Dict[str, Any]]:
+def _fetch_all_playlist_tracks(sp, playlist_id: str) -> list[dict[str, Any]]:
     clean_id = _clean_playlist_id(playlist_id)
     items = []
     res = sp.playlist_items(clean_id, limit=100)
@@ -803,7 +803,7 @@ def _fetch_all_playlist_tracks(sp, playlist_id: str) -> List[Dict[str, Any]]:
     return items
 
 
-def _get_track_key(track: Dict[str, Any], strategy: str = "uri") -> str:
+def _get_track_key(track: dict[str, Any], strategy: str = "uri") -> str:
     if strategy == "name_and_artist":
         name = (track.get("name") or "").strip().lower()
         artists = ", ".join((a.get("name") or "").strip().lower() for a in track.get("artists", []))
@@ -813,10 +813,10 @@ def _get_track_key(track: Dict[str, Any], strategy: str = "uri") -> str:
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True))
 def spotify_merge_playlists(
-    playlist_ids: List[str],
-    target_playlist_id: Optional[str] = None,
-    new_name: Optional[str] = "Merged Playlist",
-    description: Optional[str] = "Merged playlist created via Spotify MCP Power Tools",
+    playlist_ids: list[str],
+    target_playlist_id: str | None = None,
+    new_name: str | None = "Merged Playlist",
+    description: str | None = "Merged playlist created via Spotify MCP Power Tools",
     public: bool = False,
     deduplicate: bool = True
 ) -> str:
@@ -835,8 +835,8 @@ def spotify_merge_playlists(
         if not playlist_ids:
             return "No playlist IDs provided to merge."
 
-        all_uris: List[str] = []
-        source_names: List[str] = []
+        all_uris: list[str] = []
+        source_names: list[str] = []
 
         for raw_pid in playlist_ids:
             pid = _clean_playlist_id(raw_pid)
@@ -932,7 +932,7 @@ def spotify_split_playlist_by_artist(
         if not items:
             return f"Playlist '{orig_name}' has no tracks to split."
 
-        artist_map: Dict[str, List[Dict[str, Any]]] = {}
+        artist_map: dict[str, list[dict[str, Any]]] = {}
         for it in items:
             t = it.get("track")
             if not t or not t.get("uri") or not t["uri"].startswith("spotify:track:"):
@@ -1017,8 +1017,8 @@ def spotify_deduplicate_playlist(
             return f"Playlist '{p_name}' ({pid}) has no tracks."
 
         seen = set()
-        duplicates: List[Dict[str, Any]] = []
-        unique_uris: List[str] = []
+        duplicates: list[dict[str, Any]] = []
+        unique_uris: list[str] = []
 
         for idx, it in enumerate(items, 1):
             t = it.get("track")
@@ -1162,8 +1162,8 @@ def spotify_playlist_diff(
         items_a = _fetch_all_playlist_tracks(sp, pid_a)
         items_b = _fetch_all_playlist_tracks(sp, pid_b)
 
-        tracks_a: Dict[str, Dict[str, Any]] = {}
-        tracks_b: Dict[str, Dict[str, Any]] = {}
+        tracks_a: dict[str, dict[str, Any]] = {}
+        tracks_b: dict[str, dict[str, Any]] = {}
 
         for it in items_a:
             t = it.get("track")
@@ -1421,8 +1421,8 @@ def spotify_absorb_playlist(
             if t and t.get("uri"):
                 existing_keys.add(_get_track_key(t, strategy))
 
-        missing_uris: List[str] = []
-        missing_names: List[str] = []
+        missing_uris: list[str] = []
+        missing_names: list[str] = []
         skipped_count = 0
 
         for it in src_items:

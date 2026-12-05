@@ -1,10 +1,10 @@
 import os
 import sys
 import importlib
-from typing import Optional, List, Dict, Any, Union
+from typing import Optional, List, Any
 from mcp.types import ToolAnnotations
 
-_LOADED_FUNCTIONS: Dict[str, Any] = {}
+_LOADED_FUNCTIONS: dict[str, Any] = {}
 
 def _dispatch(module_name: str, func_name: str, **kwargs):
     cache_key = f"{module_name}.{func_name}"
@@ -111,7 +111,7 @@ def _stub_spotify_now_playing() -> str:
     """Fetch detailed information about the currently playing track."""
     return _dispatch("tools.playback", "spotify_now_playing", **locals())
 
-def _stub_spotify_play(uri: str | None = None, uris: List[str] | None = None, context_uri: str | None = None, device_id: str | None = None, position_ms: int | None = None) -> str:
+def _stub_spotify_play(uri: str | None = None, uris: list[str] | None = None, context_uri: str | None = None, device_id: str | None = None, position_ms: int | None = None) -> str:
     """Start or resume playback (accepts track, album, or playlist URIs)."""
     return _dispatch("tools.playback", "spotify_play", **locals())
 
@@ -193,7 +193,7 @@ Args:
     playlist_id: The Spotify ID, URI, or URL of the playlist to shuffle"""
     return _dispatch("tools.playlists", "shuffle_playlist", **locals())
 
-def _stub_add_tracks_to_playlist(playlist_id: str, track_uris: List[str]) -> str:
+def _stub_add_tracks_to_playlist(playlist_id: str, track_uris: list[str]) -> str:
     """Add a list of Spotify song URIs to an existing playlist.
 
 Args:
@@ -201,7 +201,7 @@ Args:
     track_uris: List of Spotify song URIs (e.g. ['spotify:track:...', ...])"""
     return _dispatch("tools.playlists", "add_tracks_to_playlist", **locals())
 
-def _stub_combine_playlists(playlist_ids: List[str], new_name: str = 'Combined Playlist', description: str = 'Combined playlist from multiple sources.') -> str:
+def _stub_combine_playlists(playlist_ids: list[str], new_name: str = 'Combined Playlist', description: str = 'Combined playlist from multiple sources.') -> str:
     """Combines multiple Spotify playlists into a single new playlist.
 
 Args:
@@ -217,7 +217,7 @@ Args:
     playlist_id: The Spotify ID, URI, or URL of the playlist to deduplicate."""
     return _dispatch("tools.playlists", "dedupe_playlist", **locals())
 
-def _stub_add_songs_to_playlist(playlist_id: str, song_uris: List[str]) -> str:
+def _stub_add_songs_to_playlist(playlist_id: str, song_uris: list[str]) -> str:
     """Add a list of Spotify song URIs to an existing playlist.
 
 Args:
@@ -299,7 +299,7 @@ Args:
     collaborative: Whether the playlist should be collaborative (default: False)."""
     return _dispatch("tools.playlists", "spotify_create_playlist", **locals())
 
-def _stub_spotify_add_to_playlist(playlist_id: str, uris: List[str], position: int | None = None) -> str:
+def _stub_spotify_add_to_playlist(playlist_id: str, uris: list[str], position: int | None = None) -> str:
     """Append tracks to an existing playlist.
 
 Args:
@@ -308,7 +308,7 @@ Args:
     position: Optional zero-based position to insert the tracks at."""
     return _dispatch("tools.playlists", "spotify_add_to_playlist", **locals())
 
-def _stub_spotify_remove_from_playlist(playlist_id: str, uris: List[str], snapshot_id: str | None = None) -> str:
+def _stub_spotify_remove_from_playlist(playlist_id: str, uris: list[str], snapshot_id: str | None = None) -> str:
     """Remove specific tracks from a playlist.
 
 Args:
@@ -361,7 +361,7 @@ Args:
     playlist_id: Spotify playlist ID or URI."""
     return _dispatch("tools.playlists", "spotify_get_playlist_cover", **locals())
 
-def _stub_spotify_check_playlist_followers(playlist_id: str, user_ids: List[str]) -> str:
+def _stub_spotify_check_playlist_followers(playlist_id: str, user_ids: list[str]) -> str:
     """Check whether you follow (have saved) a playlist. Spotify no longer answers this for
 other users for Development Mode apps, so only your own user ID can be checked.
 
@@ -370,7 +370,7 @@ Args:
     user_ids: List of Spotify user IDs to check; only your own ID is supported (e.g. ['your_user_id'])."""
     return _dispatch("tools.playlists", "spotify_check_playlist_followers", **locals())
 
-def _stub_spotify_merge_playlists(playlist_ids: List[str], target_playlist_id: str | None = None, new_name: str | None = 'Merged Playlist', description: str | None = 'Merged playlist created via Spotify MCP Power Tools', public: bool = False, deduplicate: bool = True) -> str:
+def _stub_spotify_merge_playlists(playlist_ids: list[str], target_playlist_id: str | None = None, new_name: str | None = 'Merged Playlist', description: str | None = 'Merged playlist created via Spotify MCP Power Tools', public: bool = False, deduplicate: bool = True) -> str:
     """Combine multiple playlists into a single new or existing playlist.
 
 Args:
@@ -481,7 +481,7 @@ def _stub_get_saved_tracks(limit: int = 50, offset: int = 0) -> str:
     """Get tracks from the user's Library (Saved Tracks)."""
     return _dispatch("tools.taste", "get_saved_tracks", **locals())
 
-def _stub_get_recommendations(limit: int = 10, seed_tracks: List[str] | None = None, seed_artists: List[str] | None = None, seed_genres: List[str] | None = None, target_energy: float | None = None, target_valence: float | None = None, target_danceability: float | None = None, target_acousticness: float | None = None, target_instrumentalness: float | None = None, target_tempo: float | None = None) -> str:
+def _stub_get_recommendations(limit: int = 10, seed_tracks: list[str] | None = None, seed_artists: list[str] | None = None, seed_genres: list[str] | None = None, target_energy: float | None = None, target_valence: float | None = None, target_danceability: float | None = None, target_acousticness: float | None = None, target_instrumentalness: float | None = None, target_tempo: float | None = None) -> str:
     """Get track recommendations from seed tracks, artists and genres (songs by the seeds' collaborators plus genre picks).
 
 Args:
@@ -532,7 +532,7 @@ def _stub_spotify_taste_profile() -> str:
     """Generate an overview of your top artists, artist variety, eras and (when Spotify provides them) genres."""
     return _dispatch("tools.taste", "spotify_taste_profile", **locals())
 
-def _stub_spotify_playlist_compare(playlist_ids: List[str]) -> str:
+def _stub_spotify_playlist_compare(playlist_ids: list[str]) -> str:
     """Compare playlists side-by-side: size, song length, explicit share, artist variety, era and overlap.
 (Spotify no longer provides audio features such as energy or valence for Development Mode apps.)
 
@@ -597,7 +597,7 @@ Args:
     limit: Number of results (default 5, max 20)"""
     return _dispatch("tools.search", "search_spotify", **locals())
 
-def _stub_spotify_search(query: str, types: List[str] | None = None, limit: int = 10, market: str | None = None) -> str:
+def _stub_spotify_search(query: str, types: list[str] | None = None, limit: int = 10, market: str | None = None) -> str:
     """Search Spotify catalog for tracks, artists, albums, or playlists.
 
 Args:
@@ -623,7 +623,7 @@ Args:
     include_artist_top_tracks: Whether to include the seed artist's own top search results (default: True)."""
     return _dispatch("tools.search", "spotify_discover_by_artist", **locals())
 
-def _stub_spotify_discover_by_mood(mood: str | None = None, seed_genres: List[str] | None = None, target_valence: float | None = None, target_energy: float | None = None, target_danceability: float | None = None, target_acousticness: float | None = None, target_tempo: float | None = None, limit: int = 20) -> str:
+def _stub_spotify_discover_by_mood(mood: str | None = None, seed_genres: list[str] | None = None, target_valence: float | None = None, target_energy: float | None = None, target_danceability: float | None = None, target_acousticness: float | None = None, target_tempo: float | None = None, limit: int = 20) -> str:
     """Discover tracks for a mood preset, a set of genres, or energy/valence targets.
 
 Args:
@@ -637,7 +637,7 @@ Args:
     limit: Number of tracks to discover (default: 20, max: 100)."""
     return _dispatch("tools.search", "spotify_discover_by_mood", **locals())
 
-def _stub_spotify_genre_explorer(genres: List[str] | None = None, limit: int = 15, market: str | None = None) -> str:
+def _stub_spotify_genre_explorer(genres: list[str] | None = None, limit: int = 15, market: str | None = None) -> str:
     """Sample tracks across specific genres, or list suggested genres.
 
 Args:
@@ -655,7 +655,7 @@ Args:
     limit: Maximum number of deep cuts to return (default: 15, max: 50)."""
     return _dispatch("tools.search", "spotify_discover_deep_cuts", **locals())
 
-def _stub_spotify_get_recommendations(limit: int = 20, seed_tracks: List[str] | None = None, seed_artists: List[str] | None = None, seed_genres: List[str] | None = None, target_energy: float | None = None, target_valence: float | None = None, target_danceability: float | None = None, target_acousticness: float | None = None, target_instrumentalness: float | None = None, target_tempo: float | None = None, min_popularity: int | None = None, max_popularity: int | None = None, market: str | None = None) -> str:
+def _stub_spotify_get_recommendations(limit: int = 20, seed_tracks: list[str] | None = None, seed_artists: list[str] | None = None, seed_genres: list[str] | None = None, target_energy: float | None = None, target_valence: float | None = None, target_danceability: float | None = None, target_acousticness: float | None = None, target_instrumentalness: float | None = None, target_tempo: float | None = None, min_popularity: int | None = None, max_popularity: int | None = None, market: str | None = None) -> str:
     """Recommend tracks from seed tracks, artists and genres (songs by the seeds' collaborators plus genre picks).
 
 Args:
@@ -674,7 +674,7 @@ Args:
     market: Unused; kept for compatibility."""
     return _dispatch("tools.search", "spotify_get_recommendations", **locals())
 
-def _stub_fetch_soundtrack_tracks(movie_title: str, language_name: str | None = None, release_year: str | None = None, actor_name: str | None = None) -> List[Dict[str, Any]]:
+def _stub_fetch_soundtrack_tracks(movie_title: str, language_name: str | None = None, release_year: str | None = None, actor_name: str | None = None) -> list[dict[str, Any]]:
     """Searches Spotify for movie soundtrack tracks using titles, language, release year, or actor name with fuzzy matching.
 
 Args:
@@ -709,21 +709,21 @@ Args:
     market: An ISO 3166-1 alpha-2 country code."""
     return _dispatch("tools.library", "spotify_get_saved_tracks", **locals())
 
-def _stub_spotify_save_tracks(track_ids: List[str]) -> str:
+def _stub_spotify_save_tracks(track_ids: list[str]) -> str:
     """Save one or more tracks to the current user's Liked Songs library.
 
 Args:
     track_ids: List of Spotify track IDs, URIs, or URLs to save."""
     return _dispatch("tools.library", "spotify_save_tracks", **locals())
 
-def _stub_spotify_remove_saved_tracks(track_ids: List[str]) -> str:
+def _stub_spotify_remove_saved_tracks(track_ids: list[str]) -> str:
     """Remove one or more tracks from the current user's Liked Songs library.
 
 Args:
     track_ids: List of Spotify track IDs, URIs, or URLs to remove."""
     return _dispatch("tools.library", "spotify_remove_saved_tracks", **locals())
 
-def _stub_spotify_check_saved_tracks(track_ids: List[str]) -> str:
+def _stub_spotify_check_saved_tracks(track_ids: list[str]) -> str:
     """Verify whether specific tracks exist in the current user's Liked Songs library.
 
 Args:
@@ -739,21 +739,21 @@ Args:
     market: An ISO 3166-1 alpha-2 country code."""
     return _dispatch("tools.library", "spotify_get_saved_albums", **locals())
 
-def _stub_spotify_save_albums(album_ids: List[str]) -> str:
+def _stub_spotify_save_albums(album_ids: list[str]) -> str:
     """Save one or more albums to the current user's library.
 
 Args:
     album_ids: List of Spotify album IDs, URIs, or URLs to save."""
     return _dispatch("tools.library", "spotify_save_albums", **locals())
 
-def _stub_spotify_remove_saved_albums(album_ids: List[str]) -> str:
+def _stub_spotify_remove_saved_albums(album_ids: list[str]) -> str:
     """Remove one or more albums from the current user's library.
 
 Args:
     album_ids: List of Spotify album IDs, URIs, or URLs to remove."""
     return _dispatch("tools.library", "spotify_remove_saved_albums", **locals())
 
-def _stub_spotify_check_saved_albums(album_ids: List[str]) -> str:
+def _stub_spotify_check_saved_albums(album_ids: list[str]) -> str:
     """Verify whether specific albums exist in the current user's library.
 
 Args:
@@ -835,7 +835,7 @@ Args:
     limit: Maximum tracks to return (default: 50)."""
     return _dispatch("tools.library_cache", "spotify_query_library", **locals())
 
-def _stub_spotify_vibe_playlist(mood: str | None = None, target_energy: float | None = None, target_valence: float | None = None, genres: List[str] | None = None, from_library: bool = True, limit: int = 30, create: bool = False, name: str | None = None, public: bool = False) -> str:
+def _stub_spotify_vibe_playlist(mood: str | None = None, target_energy: float | None = None, target_valence: float | None = None, genres: list[str] | None = None, from_library: bool = True, limit: int = 30, create: bool = False, name: str | None = None, public: bool = False) -> str:
     """Build a playlist for a mood or an energy/valence target, from songs you already like (cached library) or from all of Spotify.
 Spotify no longer provides audio features, so each song's vibe is estimated from the genres its artist appears under.
 
@@ -862,7 +862,7 @@ Args:
     public: Whether the created playlist is public (default: False)."""
     return _dispatch("tools.generators", "spotify_radio_playlist", **locals())
 
-def _stub_spotify_era_playlist(start_year: int, end_year: int | None = None, genres: List[str] | None = None, from_library: bool = False, limit: int = 30, create: bool = False, name: str | None = None, public: bool = False) -> str:
+def _stub_spotify_era_playlist(start_year: int, end_year: int | None = None, genres: list[str] | None = None, from_library: bool = False, limit: int = 30, create: bool = False, name: str | None = None, public: bool = False) -> str:
     """Build a playlist of songs released in a year range (e.g. 1990-1999), optionally limited to genres or to your cached library.
 
 Args:
@@ -2227,7 +2227,7 @@ Args:
 }
 
 
-def get_active_toolsets(argv=None, env=None) -> List[str]:
+def get_active_toolsets(argv=None, env=None) -> list[str]:
     """Parses requested toolsets from CLI arguments (--toolsets=...) or environment variables."""
     if argv is None:
         argv = sys.argv
@@ -2254,12 +2254,12 @@ def get_active_toolsets(argv=None, env=None) -> List[str]:
     return ["core"]
 
 
-def register_active_toolsets(mcp_instance, toolsets: Optional[List[str]] = None) -> List[str]:
+def register_active_toolsets(mcp_instance, toolsets: list[str] | None = None) -> list[str]:
     """Registers tool stubs into FastMCP for the active toolsets without loading heavy libraries."""
     if toolsets is None:
         toolsets = get_active_toolsets()
 
-    requested = set(t.strip().lower() for t in toolsets)
+    requested = {t.strip().lower() for t in toolsets}
     registered = []
 
     for tool_name, spec in TOOL_SPECS.items():

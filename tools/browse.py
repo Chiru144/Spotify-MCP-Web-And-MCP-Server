@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import Optional
 from mcp.types import ToolAnnotations
 from tools.core import mcp, get_spotify_client, _clean_spotify_id, _format_duration, _followers, _unavailable
 import spotipy
@@ -6,7 +6,7 @@ import spotipy
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_get_track(track_id: str, market: Optional[str] = None) -> str:
+def spotify_get_track(track_id: str, market: str | None = None) -> str:
     """Inspect full track metadata including ISRC, popularity, audio preview URL, and album details.
     
     Args:
@@ -69,7 +69,7 @@ def spotify_get_track(track_id: str, market: Optional[str] = None) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
-def spotify_get_album(album_id: str, market: Optional[str] = None) -> str:
+def spotify_get_album(album_id: str, market: str | None = None) -> str:
     """Inspect full album details including copyrights, label, release date, and complete tracklist.
     
     Args:
@@ -172,10 +172,10 @@ def spotify_get_artist(artist_id: str) -> str:
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True))
 def spotify_get_artist_albums(
     artist_id: str,
-    include_groups: Optional[str] = "album,single",
+    include_groups: str | None = "album,single",
     limit: int = 20,
     offset: int = 0,
-    country: Optional[str] = None
+    country: str | None = None
 ) -> str:
     """Get all albums, singles, and compilations released by a specific artist.
     
